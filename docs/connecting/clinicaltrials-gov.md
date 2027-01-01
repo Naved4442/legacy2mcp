@@ -61,7 +61,6 @@ The spec lives at `/api/oas/v2`:
 ```bash
 
 legacy2mcp init "https://clinicaltrials.gov/api/oas/v2" \
-
   --out clinicaltrials.yaml --no-html-report --no-chat
 
 legacy2mcp inspect --config clinicaltrials.yaml
