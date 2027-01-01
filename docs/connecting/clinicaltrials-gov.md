@@ -9,17 +9,11 @@ example: study search and single-study lookup, nothing writable anywhere.
 ## Tested system
 
 | Item | Value |
-
 |---|---|
-
 | System | [ClinicalTrials.gov](http://ClinicalTrials.gov) public API v2 |
-
 | Base URL | `https://clinicaltrials.gov/api/v2` |
-
 | OpenAPI document | `https://clinicaltrials.gov/api/oas/v2` |
-
 | Auth | None — public, no account or API key |
-
 | Tested | 2027-01-01, legacy2mcp 0.17.0 |
 
 Tested by hand before writing this guide: a recruiting type 1 diabetes search
@@ -50,7 +44,7 @@ Quick sanity check that the API answers:
 
 ```bash
 
-curl -s "[https://clinicaltrials.gov/api/v2/studies?query.cond=type%201%20diabetes&filter.overallStatus=RECRUITING&countTotal=true&pageSize=2&fields=NCTId,BriefTitle,OverallStatus,Phase](https://clinicaltrials.gov/api/v2/studies?query.cond=type%201%20diabetes&filter.overallStatus=RECRUITING&countTotal=true&pageSize=2&fields=NCTId,BriefTitle,OverallStatus,Phase)"
+curl -s "https://clinicaltrials.gov/api/v2/studies?query.cond=type%201%20diabetes&filter.overallStatus=RECRUITING&countTotal=true&pageSize=2&fields=NCTId,BriefTitle,OverallStatus,Phase"
 
 ```
 
@@ -58,7 +52,7 @@ curl -s "[https://clinicaltrials.gov/api/v2/studies?query.cond=type%201%20diabet
 
 Point `init` at the OpenAPI document, not the API base URL. The base URL
 
-`https://clinicaltrials.gov/api/v2`) has no discoverable OpenAPI/Swagger
+`https://clinicaltrials.gov/api/v2` has no discoverable OpenAPI/Swagger
 
 spec at the usual paths, so `init --rest-url` against it detects zero tools.
 
@@ -66,7 +60,7 @@ The spec lives at `/api/oas/v2`:
 
 ```bash
 
-legacy2mcp init "[https://clinicaltrials.gov/api/oas/v2](https://clinicaltrials.gov/api/oas/v2)" \
+legacy2mcp init "https://clinicaltrials.gov/api/oas/v2" \
 
   --out clinicaltrials.yaml --no-html-report --no-chat
 
@@ -126,9 +120,15 @@ defaults to 10 and maxes at 1000. `totalCount` is only returned when
 
 - Always pass `fields=...` (for example
 
-  `fields=NCTId,BriefTitle,OverallStatus`). Full study records are very
+  `fields=NCTId,BriefTitle,OverallStatus`) and keep `pageSize` small. Full study records are very
 
-  large, so untrimmed search results blow up agent context.
+  large, so untrimmed search results blow up agent context. The REST
+
+  adapter has no generic response-size cap and returns a successful JSON
+
+  response unchanged, so `fields` and a small `pageSize` are the only
+
+  safeguards here; legacy2mcp does not truncate the result.
 
 - Errors are plain text, not JSON. Check the HTTP status code instead of
 
